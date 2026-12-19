@@ -210,13 +210,13 @@ async function readResponse(response) {
 }
 
 function showUploadStatus(message, isError) {
-  uploadStatus.textContent = message;
+  uploadStatus.textContent = isError ? "Action needed: " + message : message;
   uploadStatus.classList.toggle("text-red-700", isError);
   uploadStatus.classList.toggle("text-slate-600", !isError);
 }
 
 function showChartStatus(message, isError) {
-  chartStatus.textContent = message;
+  chartStatus.textContent = isError ? "Action needed: " + message : message;
   chartStatus.classList.toggle("text-red-700", isError);
   chartStatus.classList.toggle("text-slate-600", !isError);
 }
@@ -224,7 +224,7 @@ function showChartStatus(message, isError) {
 function showInsightsStatus(message, isError) {
   if (!insightsStatus) return;
 
-  insightsStatus.textContent = message;
+  insightsStatus.textContent = isError ? "Action needed: " + message : message;
   insightsStatus.classList.toggle("text-red-700", isError);
   insightsStatus.classList.toggle("text-slate-600", !isError);
 }
@@ -238,6 +238,7 @@ function renderDataset(dataset) {
     `${dataset.filename}: ${dataset.rows.toLocaleString()} rows, ` +
     `${dataset.columns.toLocaleString()} columns.`;
 
+  previewBody.closest("table").classList.toggle("wide-preview", dataset.column_names.length > 7);
   const headerRow = document.createElement("tr");
 
   for (const column of dataset.column_names) {
@@ -260,6 +261,7 @@ function renderDataset(dataset) {
       const cell = document.createElement("td");
 
       cell.className = "whitespace-nowrap px-4 py-3 text-slate-600";
+      cell.dataset.label = column;
       cell.textContent = String(record[column] ?? "");
 
       row.appendChild(cell);
@@ -279,6 +281,7 @@ function renderProfile(profile) {
     Number(profile.duplicate_rows).toLocaleString();
 
   profileBody.replaceChildren();
+  const labels = Array.from(profileBody.closest("table").querySelectorAll("thead th"), th => th.textContent.trim());
 
   for (const column of profile.columns) {
     const row = document.createElement("tr");
@@ -311,6 +314,7 @@ function renderProfile(profile) {
       : "Not applicable";
 
     appendCell(row, outlierText);
+    Array.from(row.cells).forEach((cell, index) => { cell.dataset.label = labels[index]; });
     profileBody.appendChild(row);
   }
 
@@ -747,7 +751,7 @@ function renderChart(chart) {
       showlegend: false,
       paper_bgcolor: "#ffffff",
       plot_bgcolor: "#ffffff",
-      font: { family: "Arial, sans-serif", color: "#334155" },
+      font: { family: "Arial, sans-serif", color: "#304a43" },
     };
   } else {
     trace = {
@@ -776,10 +780,12 @@ function renderChart(chart) {
       showlegend: false,
       paper_bgcolor: "#ffffff",
       plot_bgcolor: "#ffffff",
-      font: { family: "Arial, sans-serif", color: "#334155" },
+      font: { family: "Arial, sans-serif", color: "#304a43" },
     };
   }
 
+  layout.colorway = ["#236b58"];
+  layout.transition = { duration: 0 };
   window.Plotly.react(
     chartContainer,
     [trace],
@@ -1059,4 +1065,24 @@ document.querySelector("#delete-saved-dataset")?.addEventListener("submit", (eve
     return;
   }
   event.currentTarget.action = `/datasets/${encodeURIComponent(picker.value)}/delete`;
+});
+
+const fileDrop = document.querySelector("#file-drop");
+fileDrop.addEventListener("dragover", (event) => {
+  event.preventDefault();
+  fileDrop.classList.add("is-over");
+});
+fileDrop.addEventListener("dragleave", () => fileDrop.classList.remove("is-over"));
+fileDrop.addEventListener("drop", (event) => {
+  event.preventDefault();
+  fileDrop.classList.remove("is-over");
+  const files = event.dataTransfer.files;
+  if (files.length !== 1) {
+    showUploadStatus("Choose one spreadsheet at a time.", true);
+    return;
+  }
+  const input = document.querySelector("#dataset-file");
+  input.files = files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+  showUploadStatus("File selected. Choose Analyze dataset to continue.", false);
 });

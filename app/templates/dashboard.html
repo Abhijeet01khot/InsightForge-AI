@@ -15,11 +15,11 @@
     </div>
   </header>
 
-  <main class="mx-auto max-w-7xl px-6 py-12">
+  <main class="workspace-main mx-auto max-w-7xl px-6 py-12">
     <details class="mb-6"><summary>Account settings</summary>
       <form class="mt-4" method="post" action="/account-recovery/code">
         <label>Confirm password <input class="border p-2" type="password" name="password" autocomplete="current-password" required></label>
-        <button class="rounded-md border px-4 py-2">Generate recovery code</button>
+        <button class="rounded-md border px-4 py-2">Get recovery code</button>
       </form>
     </details>
     <!-- Page introduction -->
@@ -35,20 +35,20 @@
     </section>
 
     <!-- Main workspace -->
-    <section id="new-analysis" class="mt-10 max-w-6xl">
-      <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <section id="new-analysis" class="mt-8">
+      <div class="desk-grid">
+      <div class="desk-card upload-card">
         <h2 class="text-lg font-semibold text-slate-900">
-          Start a new analysis
+          Upload a spreadsheet
         </h2>
 
         <p class="mt-2 text-sm leading-6 text-slate-600">
-          Upload a CSV or Excel dataset to inspect its structure and calculate
-          data-quality statistics.
+          Choose a file or drop it below to begin.
         </p>
 
         <!-- Upload form -->
         <form id="upload-form" class="mt-6 space-y-4">
-          <div>
+          <div id="file-drop">
             <label
               for="dataset-file"
               class="block text-sm font-medium text-slate-700"
@@ -90,6 +90,60 @@
           ></p>
         </form>
 
+      </div>
+        <!-- Saved analysis history -->
+        <section
+          id="history-section"
+          class="desk-card history-card"
+          aria-labelledby="history-title"
+        >
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h3
+                id="history-title"
+                class="text-lg font-semibold text-slate-900"
+              >
+                Saved analyses
+              </h3>
+              <p class="mt-2 text-sm leading-6 text-slate-600">
+                Review datasets and reports saved to your account.
+              </p>
+            </div>
+
+            <button
+              id="refresh-history-button"
+              type="button"
+              class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              Refresh history
+            </button>
+          </div>
+
+          <label class="mt-4 block" for="saved-dataset">Saved dataset</label>
+          <select id="saved-dataset" class="border bg-white p-2">
+            <option value="">Choose a dataset</option>
+            {% for id, filename in recent %}<option value="{{ id }}">{{ filename }} · #{{ id }}</option>{% endfor %}
+          </select>
+          <form id="delete-saved-dataset" class="mt-2 hidden" method="post">
+            <button class="text-sm text-red-700">Delete dataset</button>
+          </form>
+          <p
+            id="history-status"
+            class="mt-4 text-sm text-slate-600"
+            role="status"
+            aria-live="polite"
+          >
+            Select a saved dataset or upload a file to view its history.
+          </p>
+
+          <div
+            id="history-list"
+            class="mt-4 space-y-3"
+          ></div>
+        </section>
+
+      </div>
+      <div class="result-area">
         <!-- Dataset preview -->
         <section
           id="dataset-results"
@@ -207,7 +261,7 @@
           </p>
         </section>
 
-        
+
         <section
         id="insights-section"
         class="mt-10 hidden border-t border-slate-200 pt-8"
@@ -264,58 +318,7 @@
           <p id="ai-interpretation" class="mt-2 whitespace-pre-line text-slate-700" aria-live="polite"></p>
         </section>
         </section>
-        
-        <!-- Saved analysis history -->
-        <section
-          id="history-section"
-          class="mt-10 border-t border-slate-200 pt-8"
-          aria-labelledby="history-title"
-        >
-          <div class="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h3
-                id="history-title"
-                class="text-lg font-semibold text-slate-900"
-              >
-                Recent analyses
-              </h3>
-              <p class="mt-2 text-sm leading-6 text-slate-600">
-                Review datasets and reports saved to your account.
-              </p>
-            </div>
 
-            <button
-              id="refresh-history-button"
-              type="button"
-              class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              Refresh history
-            </button>
-          </div>
-
-          <label class="mt-4 block" for="saved-dataset">Saved dataset</label>
-          <select id="saved-dataset" class="border bg-white p-2">
-            <option value="">Choose a dataset</option>
-            {% for id, filename in recent %}<option value="{{ id }}">{{ filename }} · #{{ id }}</option>{% endfor %}
-          </select>
-          <form id="delete-saved-dataset" class="mt-2 hidden" method="post">
-            <button class="text-sm text-red-700">Delete selected dataset and reports</button>
-          </form>
-          <p
-            id="history-status"
-            class="mt-4 text-sm text-slate-600"
-            role="status"
-            aria-live="polite"
-          >
-            Select a saved dataset or upload a file to view its history.
-          </p>
-
-          <div
-            id="history-list"
-            class="mt-4 space-y-3"
-          ></div>
-        </section>
-        
         <section
           id="saved-analysis-results"
           class="mt-6 hidden border border-slate-200 bg-slate-50 p-5"

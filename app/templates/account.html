@@ -1,9 +1,22 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{% include "preview_meta.html" %}
 <title>Sign in | InsightForge AI</title><link rel="stylesheet" href="/static/css/output.css"></head>
-<body class="bg-slate-50 text-slate-900"><main class="mx-auto max-w-3xl px-6 py-12">
-  <h1 class="text-3xl font-semibold">InsightForge AI</h1>
-  <p class="mt-4">Sign in to analyze a dataset and access your saved reports.</p>
+<body class="auth-page"><main class="auth-layout">
+  <aside class="auth-story">
+    <div class="workspace-brand"><img src="/static/favicon.svg" width="34" height="34" alt="">InsightForge AI</div>
+    <div class="sample-panel"><h2>Revenue by product</h2>
+      <p>Sample dataset &middot; 3 transactions</p>
+      <dl class="sample-bars">
+        <dt>Laptop <strong>1,200</strong></dt><dd><span style="width:100%"></span></dd>
+        <dt>Monitor <strong>450</strong></dt><dd><span style="width:37.5%"></span></dd>
+        <dt>Keyboard <strong>120</strong></dt><dd><span style="width:10%"></span></dd>
+      </dl>
+      <div class="sample-total">Total revenue <strong><mark>1,770</mark></strong></div>
+    </div>
+  </aside><section class="auth-form">
+  <h1>Sign in</h1>
+  <p class="mt-4">Open your private analysis workspace.</p>
   <form class="mt-6 space-y-4" method="post" action="/account/login">
     <label class="block">Username <input class="border bg-white p-2" name="username" autocomplete="username" minlength="3" maxlength="80" required></label>
     <label class="block">Password <input class="border bg-white p-2" type="password" name="password" minlength="12" maxlength="128" autocomplete="current-password" required></label>
@@ -24,4 +37,4 @@
       <button class="rounded-md border px-4 py-2">Reset password</button>
     </form>
   </details>
-</main></body></html>
+</section></main></body></html>

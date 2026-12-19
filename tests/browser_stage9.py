@@ -28,13 +28,19 @@ def verify(ws):
         return result["result"].get("value")
 
     command("Network.enable")
-    command("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=1, mobile=True)
+    width = int(os.getenv("INSIGHTFORGE_TEST_WIDTH", "390"))
+    command("Emulation.setDeviceMetricsOverride", width=width, height=844, deviceScaleFactor=1, mobile=width < 761)
     command("Network.setBlockedURLs", urls=["https://*"])
     command("Page.navigate", url="http://127.0.0.1:18761/")
     for _ in range(100):
         if evaluate("!!document.querySelector('input[name=username]')"):
             break
         time.sleep(.1)
+    assert evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+    assert evaluate("document.querySelector('meta[property=\"og:image\"]').content.endsWith('/static/preview.png')")
+    command("Input.dispatchKeyEvent", type="keyDown", key="Tab", windowsVirtualKeyCode=9)
+    command("Input.dispatchKeyEvent", type="keyUp", key="Tab", windowsVirtualKeyCode=9)
+    assert evaluate("document.activeElement.matches(':focus-visible') && getComputedStyle(document.activeElement).outlineStyle !== 'none'")
     evaluate("(()=>{const f=document.querySelector('form[action=\"/account/register\"]'); f.closest('details').open=true; f.elements.username.value='browser-demo'; f.elements.password.value='temporary-test-password'; f.requestSubmit()})()")
     for _ in range(100):
         if evaluate("document.readyState==='complete' && !!document.querySelector('#upload-form')"):
@@ -45,7 +51,7 @@ def verify(ws):
         end = calendar.monthrange(2025, month)[1]
         rows.extend([f"2025-{month:02}-01,East,{month*100}", f"2025-{month:02}-{end},West,{month*50}"])
     fixture = json.dumps("\n".join(rows))
-    evaluate("(()=>{const d=new DataTransfer();d.items.add(new File([" + fixture + "],'demo.csv'));document.querySelector('#dataset-file').files=d.files;document.querySelector('#upload-form').requestSubmit()})()")
+    evaluate("(()=>{const d=new DataTransfer();d.items.add(new File([" + fixture + "],'demo.csv'));document.querySelector('#file-drop').dispatchEvent(new DragEvent('drop',{dataTransfer:d,bubbles:true,cancelable:true}));document.querySelector('#upload-button').click()})()")
     for _ in range(150):
         content = evaluate("document.querySelector('#insights-list').innerText")
         history = evaluate("document.querySelector('#history-list').innerText")
@@ -55,7 +61,12 @@ def verify(ws):
     for expected in ["Next-month revenue estimate", "1,950", "11,700", "East", "Monthly revenue comparison"]:
         assert expected in content, (expected, content)
     assert history
-    assert evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Horizontal page overflow"
+    evaluate("document.querySelector('#history-list button').click()")
+    assert "Insights summary" in evaluate("document.querySelector('#saved-analysis-content').innerText")
+    assert evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), "Horizontal page overflow"
+    evaluate("document.querySelector('.workspace-main > details').open=true")
+    assert evaluate("Array.from(document.querySelectorAll('button')).filter(b=>b.checkVisibility()).every(b=>getComputedStyle(b).whiteSpace==='nowrap' && b.scrollWidth<=b.clientWidth+1)")
+    evaluate("document.querySelector('.workspace-main > details').open=false")
     for chart_type in ("comparison", "totals", "trend", "distribution"):
         evaluate(f"document.querySelector('#chart-type').value='{chart_type}';document.querySelector('#chart-type').dispatchEvent(new Event('change'));document.querySelector('#generate-chart-button').click()")
         selector = ".scatterlayer path" if chart_type == "trend" else ".barlayer path"
@@ -65,7 +76,17 @@ def verify(ws):
             time.sleep(.1)
         expected_type = {"comparison": "bar", "totals": "bar", "trend": "scatter", "distribution": "histogram"}[chart_type]
         assert evaluate("document.querySelector('.js-plotly-plot').data[0].type") == expected_type
-    print("Chrome passed account creation, upload, revenue, ranking, forecast, four chart types and history.")
+    timing = command("Runtime.evaluate", awaitPromise=True, returnByValue=True, expression="""(async () => {
+      const graph = document.querySelector('.js-plotly-plot');
+      const times = [];
+      for (let i = 0; i < 90; i++) {
+        times.push(await new Promise(requestAnimationFrame));
+        Plotly.Fx.hover(graph, [{curveNumber: 0, pointNumber: i % 2}]);
+      }
+      const gaps = times.slice(1).map((t,i)=>t-times[i]);
+      return Math.round(10000 / Math.max(...gaps)) / 10;
+    })()""")
+    print(f"Chrome {width}px: keyboard focus, metadata, upload, saved results, four charts, no page overflow or wrapping buttons. Slowest sampled chart hover frame: {timing['result']['value']} FPS.")
 
 
 if __name__ == "__main__":
