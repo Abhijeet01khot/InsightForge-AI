@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in | InsightForge AI</title><link rel="stylesheet" href="/static/css/output.css"></head>
+<body class="bg-slate-50 text-slate-900"><main class="mx-auto max-w-3xl px-6 py-12">
+  <h1 class="text-3xl font-semibold">InsightForge AI</h1>
+  <p class="mt-4">Sign in to analyze a dataset and access your saved reports.</p>
+  <form class="mt-6 space-y-4" method="post" action="/account/login">
+    <label class="block">Username <input class="border bg-white p-2" name="username" autocomplete="username" minlength="3" maxlength="80" required></label>
+    <label class="block">Password <input class="border bg-white p-2" type="password" name="password" minlength="12" maxlength="128" autocomplete="current-password" required></label>
+    <button class="rounded-md bg-slate-900 px-4 py-2 text-white">Sign in</button>
+  </form>
+  <details class="mt-6"><summary>Create account</summary>
+    <form class="mt-4 space-y-4" method="post" action="/account/register">
+      <label class="block">New username (at least 3 characters) <input class="border bg-white p-2" name="username" autocomplete="username" minlength="3" maxlength="80" required></label>
+      <label class="block">New password (at least 12 characters) <input class="border bg-white p-2" type="password" name="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
+      <button class="rounded-md border px-4 py-2">Create account and sign in</button>
+    </form>
+  </details>
+  <details class="mt-6"><summary>Reset password with a recovery code</summary>
+    <form class="mt-4 space-y-4" method="post" action="/account-recovery/reset">
+      <label class="block">Username <input name="username" autocomplete="username" required></label>
+      <label class="block">Recovery code <input type="password" name="code" required></label>
+      <label class="block">New password <input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+      <button class="rounded-md border px-4 py-2">Reset password</button>
+    </form>
+  </details>
+</main></body></html>

@@ -1,0 +1,441 @@
+
+{% extends "base.html" %}
+
+{% block title %}Workspace | InsightForge AI{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50">
+  <header class="workspace-header">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+      <a href="/" class="workspace-brand">
+        <img src="/static/favicon.svg" width="32" height="32" alt=""> InsightForge AI
+      </a>
+      <nav aria-label="Workspace"><a href="#new-analysis">Upload</a><a href="#history-section">Saved analyses</a></nav>
+      <form action="/logout" method="post"><button>Sign out</button></form>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-6 py-12">
+    <details class="mb-6"><summary>Account settings</summary>
+      <form class="mt-4" method="post" action="/account-recovery/code">
+        <label>Confirm password <input class="border p-2" type="password" name="password" autocomplete="current-password" required></label>
+        <button class="rounded-md border px-4 py-2">Generate recovery code</button>
+      </form>
+    </details>
+    <!-- Page introduction -->
+    <section class="max-w-3xl">
+
+      <h1 class="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+        Analysis workspace
+      </h1>
+
+      <p class="mt-4 text-base leading-7 text-slate-600">
+        Explore a spreadsheet or open a saved analysis to review findings and download its report.
+      </p>
+    </section>
+
+    <!-- Main workspace -->
+    <section id="new-analysis" class="mt-10 max-w-6xl">
+      <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <h2 class="text-lg font-semibold text-slate-900">
+          Start a new analysis
+        </h2>
+
+        <p class="mt-2 text-sm leading-6 text-slate-600">
+          Upload a CSV or Excel dataset to inspect its structure and calculate
+          data-quality statistics.
+        </p>
+
+        <!-- Upload form -->
+        <form id="upload-form" class="mt-6 space-y-4">
+          <div>
+            <label
+              for="dataset-file"
+              class="block text-sm font-medium text-slate-700"
+            >
+              Choose dataset
+            </label>
+
+            <input
+              id="dataset-file"
+              name="file"
+              type="file"
+              accept=".csv,.xlsx"
+              required
+              aria-describedby="file-help"
+              class="mt-2 block w-full rounded-md border border-slate-300 bg-white p-3 text-sm text-slate-700 file:mr-4 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200"
+            >
+
+            <p id="file-help" class="mt-2 text-xs leading-5 text-slate-500">
+              Supported formats: CSV and XLSX. Maximum file size: 10 MB.
+            </p>
+          </div>
+
+          <label class="ai-option"><input type="checkbox" id="include-ai">
+            Include an AI summary. This sends calculated findings, including column and group names, to Google Gemini.
+          </label>
+          <button
+            id="upload-button"
+            type="submit"
+            class="rounded-md bg-blue-700 px-5 py-3 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            Analyze dataset
+          </button>
+
+          <p
+            id="upload-status"
+            role="status"
+            aria-live="polite"
+            class="text-sm text-slate-600"
+          ></p>
+        </form>
+
+        <!-- Dataset preview -->
+        <section
+          id="dataset-results"
+          class="mt-8 hidden"
+          aria-labelledby="preview-title"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 id="preview-title" class="text-base font-semibold text-slate-900">
+              Dataset preview
+            </h3>
+
+            <span class="text-xs text-slate-500">
+              First 10 rows
+            </span>
+          </div>
+
+          <p id="dataset-summary" class="mt-2 text-sm text-slate-600"></p>
+
+          <div class="mt-4 overflow-x-auto rounded-md border border-slate-200">
+            <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+              <thead id="preview-head" class="bg-slate-50"></thead>
+              <tbody id="preview-body" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Data quality profile -->
+        <section
+          id="profile-results"
+          class="mt-10 hidden"
+          aria-labelledby="profile-title"
+        >
+          <div class="border-t border-slate-200 pt-8">
+            <h3 id="profile-title" class="text-lg font-semibold text-slate-900">
+              Data quality and column profiles
+            </h3>
+
+            <p class="mt-2 text-sm leading-6 text-slate-600">
+              Statistics calculated directly from your uploaded dataset.
+            </p>
+          </div>
+
+          <!-- Summary cards -->
+          <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="rounded-md border border-slate-200 bg-slate-50 p-4">
+              <p class="text-sm text-slate-500">Rows</p>
+              <p
+                id="profile-rows"
+                class="mt-1 text-2xl font-semibold tabular-nums text-slate-900"
+              >0</p>
+            </div>
+
+            <div class="rounded-md border border-slate-200 bg-slate-50 p-4">
+              <p class="text-sm text-slate-500">Columns</p>
+              <p
+                id="profile-columns"
+                class="mt-1 text-2xl font-semibold tabular-nums text-slate-900"
+              >0</p>
+            </div>
+
+            <div class="rounded-md border border-slate-200 bg-slate-50 p-4">
+              <p class="text-sm text-slate-500">Duplicate rows</p>
+              <p
+                id="profile-duplicates"
+                class="mt-1 text-2xl font-semibold tabular-nums text-slate-900"
+              >0</p>
+            </div>
+          </div>
+
+          <!-- Column-level statistics -->
+          <div class="mt-6">
+            <h4 class="text-sm font-semibold text-slate-800">
+              Column-level statistics
+            </h4>
+
+            <div class="mt-3 overflow-x-auto rounded-md border border-slate-200">
+              <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                <thead class="bg-slate-50">
+                  <tr>
+                    <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold text-slate-700">
+                      Column
+                    </th>
+                    <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold text-slate-700">
+                      Data type
+                    </th>
+                    <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold text-slate-700">
+                      Missing values
+                    </th>
+                    <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold text-slate-700">
+                      Unique values
+                    </th>
+                    <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold text-slate-700">
+                      Constant column
+                    </th>
+                    <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold text-slate-700">
+                      Numeric summary
+                    </th>
+                    <th scope="col" class="whitespace-nowrap px-4 py-3 font-semibold text-slate-700">
+                      Potential outliers
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody
+                  id="profile-body"
+                  class="divide-y divide-slate-200 bg-white"
+                ></tbody>
+              </table>
+            </div>
+          </div>
+
+          <p class="mt-4 text-xs leading-5 text-slate-500">
+            Potential outliers are identified using the interquartile range
+            (IQR) method. Unusual values are not necessarily errors.
+          </p>
+        </section>
+
+        
+        <section
+        id="insights-section"
+        class="mt-10 hidden border-t border-slate-200 pt-8"
+        aria-labelledby="insights-title"
+        >
+        <div class="mb-6">
+            <h2
+            id="insights-title"
+            class="text-xl font-semibold tracking-tight text-slate-900"
+            >
+            Insights &amp; Findings
+            </h2>
+            <p class="mt-2 text-sm text-slate-600">
+            Evidence-based findings calculated from your uploaded dataset.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div class="border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">Numeric columns</p>
+            <p
+                id="insights-numeric-count"
+                class="mt-2 text-2xl font-semibold text-slate-900"
+            >0</p>
+            </div>
+
+            <div class="border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">Duplicate rows</p>
+            <p
+                id="insights-duplicate-count"
+                class="mt-2 text-2xl font-semibold text-slate-900"
+            >0</p>
+            </div>
+
+            <div class="border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">Columns with missing data</p>
+            <p
+                id="insights-missing-count"
+                class="mt-2 text-2xl font-semibold text-slate-900"
+            >0</p>
+            </div>
+        </div>
+
+        <p
+            id="insights-status"
+            class="mt-5 text-sm text-slate-600"
+            role="status"
+            aria-live="polite"
+        ></p>
+
+        <div id="insights-list" class="mt-4 space-y-4"></div>
+        <section class="mt-4" aria-labelledby="interpretation-heading">
+          <h3 id="interpretation-heading" class="font-semibold">AI-selected findings verified against this analysis</h3>
+          <p id="ai-interpretation" class="mt-2 whitespace-pre-line text-slate-700" aria-live="polite"></p>
+        </section>
+        </section>
+        
+        <!-- Saved analysis history -->
+        <section
+          id="history-section"
+          class="mt-10 border-t border-slate-200 pt-8"
+          aria-labelledby="history-title"
+        >
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h3
+                id="history-title"
+                class="text-lg font-semibold text-slate-900"
+              >
+                Recent analyses
+              </h3>
+              <p class="mt-2 text-sm leading-6 text-slate-600">
+                Review datasets and reports saved to your account.
+              </p>
+            </div>
+
+            <button
+              id="refresh-history-button"
+              type="button"
+              class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              Refresh history
+            </button>
+          </div>
+
+          <label class="mt-4 block" for="saved-dataset">Saved dataset</label>
+          <select id="saved-dataset" class="border bg-white p-2">
+            <option value="">Choose a dataset</option>
+            {% for id, filename in recent %}<option value="{{ id }}">{{ filename }} · #{{ id }}</option>{% endfor %}
+          </select>
+          <form id="delete-saved-dataset" class="mt-2 hidden" method="post">
+            <button class="text-sm text-red-700">Delete selected dataset and reports</button>
+          </form>
+          <p
+            id="history-status"
+            class="mt-4 text-sm text-slate-600"
+            role="status"
+            aria-live="polite"
+          >
+            Select a saved dataset or upload a file to view its history.
+          </p>
+
+          <div
+            id="history-list"
+            class="mt-4 space-y-3"
+          ></div>
+        </section>
+        
+        <section
+          id="saved-analysis-results"
+          class="mt-6 hidden border border-slate-200 bg-slate-50 p-5"
+          aria-labelledby="saved-analysis-title"
+        >
+          <h4
+            id="saved-analysis-title"
+            class="text-base font-semibold text-slate-900"
+          >
+            Saved analysis
+          </h4>
+
+          <div id="saved-analysis-content" class="mt-4"></div>
+        </section>
+
+        <!-- Interactive charts -->
+        <section
+          id="chart-section"
+          class="mt-10 border-t border-slate-200 pt-8"
+          aria-labelledby="chart-section-title"
+        >
+          <h3
+            id="chart-section-title"
+            class="text-lg font-semibold text-slate-900"
+          >
+            Explore your data
+          </h3>
+
+          <p class="mt-2 text-sm leading-6 text-slate-600">
+            Compare numeric measures across categories or inspect the
+            distribution of a numeric column.
+          </p>
+
+          <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div>
+              <label
+                for="chart-type"
+                class="block text-sm font-medium text-slate-700"
+              >
+                Chart type
+              </label>
+
+              <select
+                id="chart-type"
+                class="mt-2 w-full rounded-md border border-slate-300 bg-white p-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              >
+                <option value="comparison">Category comparison</option>
+                <option value="totals">Category totals</option>
+                <option value="trend">Monthly totals</option>
+                <option value="distribution">Numeric distribution</option>
+              </select>
+            </div>
+
+            <div id="x-column-wrapper">
+              <label
+                for="chart-x-column"
+                class="block text-sm font-medium text-slate-700"
+              >
+                Category column
+              </label>
+
+              <select
+                id="chart-x-column"
+                class="mt-2 w-full rounded-md border border-slate-300 bg-white p-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              >
+                <option value="">Upload a dataset first</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                for="chart-y-column"
+                class="block text-sm font-medium text-slate-700"
+              >
+                Numeric column
+              </label>
+
+              <select
+                id="chart-y-column"
+                class="mt-2 w-full rounded-md border border-slate-300 bg-white p-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              >
+                <option value="">Upload a dataset first</option>
+              </select>
+            </div>
+          </div>
+
+          <button
+            id="generate-chart-button"
+            type="button"
+            disabled
+            class="mt-5 rounded-md bg-blue-700 px-5 py-3 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            Generate chart
+          </button>
+
+          <p
+            id="chart-status"
+            class="mt-3 text-sm text-slate-600"
+            role="status"
+            aria-live="polite"
+          >Upload a dataset to create a chart.</p>
+
+          <div
+            id="chart-container"
+            class="mt-5 min-h-80 w-full"
+            aria-label="Interactive data chart"
+          ></div>
+
+          <p id="chart-help-text" class="mt-4 text-sm text-slate-500">
+            Category comparisons display averages, not totals.
+            Charts are based on the uploaded data and may exclude invalid or missing values.
+          </p>
+        </section>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-16 border-t border-slate-200 pt-6 text-sm text-slate-500">
+      InsightForge AI · Evidence-led business analytics
+    </footer>
+  </main>
+</div>
+{% endblock %}

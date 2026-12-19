@@ -1,0 +1,29 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta
+    name="description"
+    content="Turn business data into clear, evidence-based insights with InsightForge AI."
+  >
+  <meta name="theme-color" content="#f8fafc">
+
+  <title>{% block title %}InsightForge AI{% endblock %}</title>
+
+  <link rel="stylesheet" href="/static/css/output.css">
+
+  <!-- Interactive chart library -->
+  <script defer src="/assets/plotly.min.js"></script>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+  {% block content %}{% endblock %}
+
+  <!-- Application logic -->
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>

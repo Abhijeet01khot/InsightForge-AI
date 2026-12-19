@@ -1,0 +1,20 @@
+﻿
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+.workspace-header { background: #122d38; color: #fff; }
+.workspace-header .workspace-brand, .workspace-header nav { display: flex; align-items: center; gap: .7rem; }
+.workspace-brand { font-weight: 700; font-size: 1.2rem; }
+.workspace-header nav { gap: 1.4rem; font-size: .9rem; }
+.workspace-header a:hover, .workspace-header button:hover { text-decoration: underline; }
+#new-analysis, #history-section { scroll-margin-top: 1.5rem; }
+#dataset-file { border: 1px dashed #698b96; background: #f4f9fa; padding: 1.35rem; }
+.ai-option { display: flex; gap: .65rem; align-items: baseline; font-size: .875rem; color: #334155; }
+#upload-button { background: #096b67; }
+#upload-button:hover { background: #095650; }
+#saved-dataset { max-width: 100%; border-radius: .4rem; }
+@media(max-width: 600px) {
+  .workspace-header > div { flex-wrap: wrap; gap: 1rem; }
+  .workspace-header nav { order: 3; width: 100%; }
+}

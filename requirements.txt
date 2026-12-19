@@ -1,0 +1,17 @@
+
+fastapi
+uvicorn[standard]
+jinja2
+python-multipart
+pandas
+numpy
+scipy
+sqlalchemy
+pymysql
+pydantic-settings
+google-genai
+pytest
+httpx
+openpyxl
+python-dotenv
+reportlab>=4,<6

@@ -1,0 +1,8 @@
+*
+!requirements.txt
+!create_tables.py
+!app
+!app/**
+**/__pycache__
+!package.json
+!package-lock.json
